@@ -94,7 +94,7 @@ class TransferMoneyService implements TransferMoneyUseCase {
         TransferView transfer = completedTransfer(transferId, command);
         transfers.insert(transfer, from, to, today);
         posting.post(LedgerTransaction.transfer(transferId, from, to, money), locked);
-        outbox.transferCompleted(transfer, command.fromUserId());
+        outbox.transferCompleted(transfer);
         return transfer;
     }
 
@@ -113,6 +113,7 @@ class TransferMoneyService implements TransferMoneyUseCase {
         return new TransferView(
                 transferId,
                 TransferStatus.COMPLETED,
+                command.fromUserId(),
                 command.toUserId(),
                 command.money().amount(),
                 command.money().currency().getCurrencyCode(),

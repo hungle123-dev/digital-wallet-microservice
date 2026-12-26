@@ -55,10 +55,10 @@ WAL-05 và WAL-06 phải cùng xong trước khi API chuyển tiền được co
 
 ## WAL-07: Truy vấn
 
-- [ ] `GET /v1/wallets/me`, `/v1/wallets/me/entries`, `/v1/transfers/{id}`
-- [ ] Lịch sử theo đúng [response mẫu](../03-api/endpoints.md#lịch-sử-ví)
-- [ ] Phân trang không trùng, không sót khi có giao dịch mới xen vào
-- [ ] Người không liên quan nhận 404
+- [x] `GET /v1/wallets/me`, `/v1/wallets/me/entries`, `/v1/transfers/{id}`
+- [x] Lịch sử theo đúng [response mẫu](../03-api/endpoints.md#lịch-sử-ví)
+- [x] Phân trang không trùng, không sót khi có giao dịch mới xen vào
+- [x] Người không liên quan nhận 404
 
 ## WAL-08: Kiểm tra bất biến và quan sát
 

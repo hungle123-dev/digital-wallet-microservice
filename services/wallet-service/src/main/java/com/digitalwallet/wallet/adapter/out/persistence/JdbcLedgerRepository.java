@@ -1,5 +1,6 @@
 package com.digitalwallet.wallet.adapter.out.persistence;
 
+import com.digitalwallet.wallet.application.port.in.EntryView;
 import com.digitalwallet.wallet.application.port.out.LedgerRepository;
 import com.digitalwallet.wallet.domain.AccountType;
 import com.digitalwallet.wallet.domain.Direction;
@@ -112,5 +113,28 @@ class JdbcLedgerRepository implements LedgerRepository {
                 row.getObject("wallet_id", UUID.class),
                 Direction.valueOf(row.getString("direction")),
                 new Money(row.getLong("amount"), Currency.getInstance(row.getString("currency"))));
+    }
+
+    @Override
+    public List<EntryView> findEntries(UUID walletId, long beforeEntryId, int count) {
+        return jdbc.sql(
+                        """
+                        SELECT e.id, t.type,
+                               CASE e.direction WHEN 'CREDIT' THEN 'IN' ELSE 'OUT' END AS direction,
+                               e.amount, a.currency, e.balance_after, t.reference_id, t.created_at
+                        FROM ledger_accounts a
+                        JOIN ledger_entries e ON e.account_id = a.id
+                        JOIN ledger_transactions t ON t.id = e.transaction_id
+                        WHERE a.wallet_id = :walletId
+                          AND a.type = 'USER_AVAILABLE'
+                          AND e.id < :beforeEntryId
+                        ORDER BY e.id DESC
+                        LIMIT :count
+                        """)
+                .param("walletId", walletId)
+                .param("beforeEntryId", beforeEntryId)
+                .param("count", count)
+                .query(EntryView.class)
+                .list();
     }
 }

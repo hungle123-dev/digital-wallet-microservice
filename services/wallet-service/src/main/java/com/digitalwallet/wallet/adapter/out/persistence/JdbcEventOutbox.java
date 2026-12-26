@@ -33,11 +33,11 @@ class JdbcEventOutbox implements EventOutbox {
     }
 
     @Override
-    public void transferCompleted(TransferView transfer, UUID fromUserId) {
+    public void transferCompleted(TransferView transfer) {
         TransferCompleted data =
                 new TransferCompleted(
                         transfer.id(),
-                        fromUserId,
+                        transfer.fromUserId(),
                         transfer.toUserId(),
                         transfer.amount(),
                         transfer.currency());

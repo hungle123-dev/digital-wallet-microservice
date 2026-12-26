@@ -4,6 +4,7 @@ import com.digitalwallet.wallet.application.port.in.TransferView;
 import com.digitalwallet.wallet.application.port.out.TransferRepository;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -38,6 +39,24 @@ class JdbcTransferRepository implements TransferRepository {
                 .param("businessDate", businessDate)
                 .param("createdAt", transfer.createdAt().atOffset(ZoneOffset.UTC))
                 .update();
+    }
+
+    @Override
+    public Optional<TransferView> findByIdAndParty(UUID transferId, UUID userId) {
+        return jdbc.sql(
+                        """
+                        SELECT t.id, t.status, sender.user_id AS from_user_id,
+                               receiver.user_id AS to_user_id, t.amount, t.currency, t.note,
+                               t.created_at
+                        FROM transfers t
+                        JOIN wallets sender ON sender.id = t.from_wallet_id
+                        JOIN wallets receiver ON receiver.id = t.to_wallet_id
+                        WHERE t.id = :transferId AND :userId IN (sender.user_id, receiver.user_id)
+                        """)
+                .param("transferId", transferId)
+                .param("userId", userId)
+                .query(TransferView.class)
+                .optional();
     }
 
     /** Reversed transfers still count (BR-09), so the status is deliberately not filtered. */

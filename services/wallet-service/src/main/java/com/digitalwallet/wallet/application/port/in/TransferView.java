@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 public record TransferView(
         UUID id,
         TransferStatus status,
+        UUID fromUserId,
         UUID toUserId,
         long amount,
         String currency,

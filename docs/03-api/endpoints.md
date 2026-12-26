@@ -123,6 +123,7 @@ Location: /v1/transfers/c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33
 {
   "id": "c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33",
   "status": "COMPLETED",
+  "fromUserId": "3f2a9c10-7b1d-4e8a-b6c5-9d8e7f6a5b40",
   "toUserId": "0b6f7c1e-3c55-4b1e-9f0e-5b1c7d1e2a11",
   "amount": 30000,
   "currency": "VND",
@@ -131,7 +132,7 @@ Location: /v1/transfers/c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33
 }
 ```
 
-Ví nguồn được xác định từ token nên không có trong request. Response không chứa số dư của người nhận.
+Ví nguồn được xác định từ token nên không có trong request. Response không chứa số dư của người nhận. `GET /v1/transfers/{id}` trả cùng dạng này cho cả hai bên.
 
 Lỗi có thể gặp: `VALIDATION_ERROR`, `STEP_UP_REQUIRED`, `KYC_REQUIRED`, `RESOURCE_NOT_FOUND`, `INSUFFICIENT_BALANCE`, `LIMIT_EXCEEDED`, `WALLET_NOT_ACTIVE`, `SELF_TRANSFER_NOT_ALLOWED`, `IDEMPOTENCY_KEY_REUSED`, `SERVICE_UNAVAILABLE`.
 
