@@ -24,10 +24,10 @@ Kết quả: Resilience4j 2.4.0 và springdoc 3.3.1 chạy được với Spring
 
 ## WAL-03: Domain
 
-- [ ] `Money` chặn tràn số, khác tiền tệ và số tiền không hợp lệ
-- [ ] `LedgerTransaction` không thể được tạo khi mất cân bằng
-- [ ] `Wallet` kiểm tra trạng thái và số dư
-- [ ] Phủ nhánh `domain` từ 90%
+- [x] `Money` chặn tràn số, khác tiền tệ và số tiền không hợp lệ
+- [x] `LedgerTransaction` không thể được tạo khi mất cân bằng
+- [x] `Wallet` kiểm tra trạng thái và số dư
+- [x] Phủ nhánh `domain` từ 90%
 
 ## WAL-04: Ghi sổ, tạo ví và nạp nội bộ
 
