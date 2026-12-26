@@ -59,3 +59,9 @@ management:
       group:
         readiness:
           include: readinessState,db
+
+wallet:
+  transfer-limits:
+    min-per-transfer: 1000
+    max-per-transfer: 20000000
+    max-per-day: 50000000

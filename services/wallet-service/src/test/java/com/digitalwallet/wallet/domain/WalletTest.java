@@ -5,14 +5,13 @@ import static com.digitalwallet.wallet.domain.AccountType.USER_AVAILABLE;
 import static com.digitalwallet.wallet.domain.AccountType.USER_HELD;
 import static com.digitalwallet.wallet.domain.Direction.CREDIT;
 import static com.digitalwallet.wallet.domain.Direction.DEBIT;
+import static com.digitalwallet.wallet.domain.Rejections.assertRejectedWith;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Currency;
 import java.util.UUID;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 class WalletTest {
@@ -61,13 +60,6 @@ class WalletTest {
         assertThatCode(wallet::requireActive).doesNotThrowAnyException();
         assertRejectedWith(
                 ErrorCode.WALLET_NOT_ACTIVE, walletWith(WalletStatus.FROZEN)::requireActive);
-    }
-
-    private static void assertRejectedWith(ErrorCode code, ThrowingCallable action) {
-        assertThatThrownBy(action)
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        exception -> assertThat(exception.code()).isEqualTo(code));
     }
 
     private static Wallet walletWith(WalletStatus status) {

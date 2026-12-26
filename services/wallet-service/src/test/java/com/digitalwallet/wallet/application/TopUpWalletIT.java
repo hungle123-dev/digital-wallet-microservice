@@ -1,15 +1,14 @@
 package com.digitalwallet.wallet.application;
 
 import static com.digitalwallet.wallet.WalletFixture.vnd;
+import static com.digitalwallet.wallet.domain.Rejections.assertRejectedWith;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.digitalwallet.wallet.Concurrently;
 import com.digitalwallet.wallet.WalletFixture;
 import com.digitalwallet.wallet.WalletIntegrationTest;
 import com.digitalwallet.wallet.application.port.in.TopUpWalletCommand;
 import com.digitalwallet.wallet.application.port.in.TopUpWalletUseCase;
-import com.digitalwallet.wallet.domain.BusinessException;
 import com.digitalwallet.wallet.domain.ErrorCode;
 import java.util.Collections;
 import java.util.UUID;
@@ -67,18 +66,20 @@ class TopUpWalletIT {
     }
 
     @Test
+    void creditsFrozenWallet() {
+        wallets.freeze(userId);
+
+        topUp(userId, 100_000);
+
+        assertThat(wallets.balanceOf(userId)).isEqualTo(100_000);
+    }
+
+    @Test
     void rejectsUserWithoutWallet() {
         assertRejectedWith(ErrorCode.RESOURCE_NOT_FOUND, () -> topUp(UUID.randomUUID(), 100_000));
     }
 
     private void topUp(UUID receiver, long amount) {
         topUpWallet.topUp(new TopUpWalletCommand(paymentId, receiver, vnd(amount)));
-    }
-
-    private static void assertRejectedWith(ErrorCode code, Runnable action) {
-        assertThatThrownBy(action::run)
-                .isInstanceOfSatisfying(
-                        BusinessException.class,
-                        exception -> assertThat(exception.code()).isEqualTo(code));
     }
 }

@@ -1,9 +1,11 @@
 package com.digitalwallet.wallet;
 
+import com.digitalwallet.wallet.adapter.in.web.ApiClient;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.springframework.boot.micrometer.tracing.test.autoconfigure.AutoConfigureTracing;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
@@ -19,6 +21,7 @@ import org.springframework.test.context.ContextConfiguration;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "management.server.port=0")
 @AutoConfigureMockMvc
-@Import({WalletDatabase.class, WalletFixture.class})
+@AutoConfigureTracing
+@Import({WalletDatabase.class, WalletFixture.class, ApiClient.class})
 @ContextConfiguration(initializers = TestIdentity.class)
 public @interface WalletIntegrationTest {}

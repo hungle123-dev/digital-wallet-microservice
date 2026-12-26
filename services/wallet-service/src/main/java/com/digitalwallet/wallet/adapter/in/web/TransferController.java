@@ -1,0 +1,46 @@
+package com.digitalwallet.wallet.adapter.in.web;
+
+import com.digitalwallet.wallet.application.port.in.TransferMoneyUseCase;
+import com.digitalwallet.wallet.application.port.in.TransferOutcome;
+import com.digitalwallet.wallet.application.port.in.TransferView;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import java.net.URI;
+import java.util.UUID;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/v1/transfers")
+class TransferController {
+
+    private final TransferMoneyUseCase transferMoney;
+
+    TransferController(TransferMoneyUseCase transferMoney) {
+        this.transferMoney = transferMoney;
+    }
+
+    @PostMapping
+    ResponseEntity<TransferView> create(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String idempotencyKey,
+            @Valid @RequestBody TransferRequest request) {
+        UUID fromUserId = UUID.fromString(jwt.getSubject());
+        TransferOutcome outcome =
+                transferMoney.transfer(request.toCommand(fromUserId, idempotencyKey));
+
+        TransferView transfer = outcome.transfer();
+        ResponseEntity.BodyBuilder response =
+                ResponseEntity.created(URI.create("/v1/transfers/" + transfer.id()));
+        if (outcome.replayed()) {
+            response.header("Idempotency-Replayed", "true");
+        }
+        return response.body(transfer);
+    }
+}

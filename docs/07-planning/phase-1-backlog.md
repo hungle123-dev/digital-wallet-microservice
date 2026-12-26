@@ -38,18 +38,18 @@ Kết quả: Resilience4j 2.4.0 và springdoc 3.3.1 chạy được với Spring
 
 ## WAL-05: Chuyển tiền
 
-- [ ] `POST /v1/transfers` theo [luồng thiết kế](../02-architecture/flows.md#chuyển-tiền)
-- [ ] Kiểm tra BR-01, BR-02, BR-07 và FR-WA-04
-- [ ] Truy vấn khóa là lần nạp ví đầu tiên trong transaction
-- [ ] `amount` là số lẻ, chuỗi, thiếu hoặc âm đều nhận 400
-- [ ] Ghi `TransferCompleted` vào outbox cùng transaction, kèm `traceparent` trong `headers`
-- [ ] T-01, T-02, T-03, T-06, T-07, T-17 đạt
+- [x] `POST /v1/transfers` theo [luồng thiết kế](../02-architecture/flows.md#chuyển-tiền)
+- [x] Kiểm tra BR-01, BR-02, BR-07 và FR-WA-04
+- [x] Truy vấn khóa là lần nạp ví đầu tiên trong transaction
+- [x] `amount` là số lẻ, chuỗi, thiếu hoặc âm đều nhận 400
+- [x] Ghi `TransferCompleted` vào outbox cùng transaction, kèm `traceparent` trong `headers`
+- [x] T-01, T-02, T-03, T-06, T-07, T-17 đạt
 
 ## WAL-06: Idempotency
 
-- [ ] Hành vi theo [quy ước](../03-api/conventions.md#idempotency)
-- [ ] Nằm trong cùng transaction với lệnh chuyển
-- [ ] T-04, T-05 đạt; T-07 được mở rộng để kiểm tra khóa cũng rollback
+- [x] Hành vi theo [quy ước](../03-api/conventions.md#idempotency)
+- [x] Nằm trong cùng transaction với lệnh chuyển
+- [x] T-04, T-05 đạt; T-07 được mở rộng để kiểm tra khóa cũng rollback
 
 WAL-05 và WAL-06 phải cùng xong trước khi API chuyển tiền được coi là dùng được.
 

@@ -1,5 +1,6 @@
 package com.digitalwallet.wallet.adapter.in.web;
 
+import static com.digitalwallet.wallet.adapter.in.web.ApiClient.assertProblem;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.digitalwallet.wallet.TestIdentity;
@@ -15,8 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** Which tokens are accepted at all. What each endpoint allows is tested with that endpoint. */
@@ -25,7 +24,7 @@ class AuthenticationIT {
 
     private static final String ANY_USER_PATH = "/v1/anything";
 
-    @Autowired private MockMvcTester mvc;
+    @Autowired private ApiClient api;
 
     @Test
     void validUserTokenPassesSecurity() {
@@ -34,7 +33,7 @@ class AuthenticationIT {
 
     @Test
     void missingTokenIsUnauthenticated() {
-        MvcTestResult result = mvc.get().uri(ANY_USER_PATH).exchange();
+        MvcTestResult result = api.getWithoutToken(ANY_USER_PATH);
 
         assertUnauthenticated(result);
         assertThat(result.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE))
@@ -82,18 +81,11 @@ class AuthenticationIT {
     void pathsNobodyDeclaredAreClosed() {
         String token = TestIdentity.userToken(UUID.randomUUID());
 
-        assertForbidden(
-                mvc.get()
-                        .uri("/undeclared")
-                        .headers(headers -> headers.setBearerAuth(token))
-                        .exchange());
+        assertForbidden(api.get("/undeclared", token));
     }
 
     private MvcTestResult get(String token) {
-        return mvc.get()
-                .uri(ANY_USER_PATH)
-                .headers(headers -> headers.setBearerAuth(token))
-                .exchange();
+        return api.get(ANY_USER_PATH, token);
     }
 
     private static void assertUnauthenticated(MvcTestResult result) {
@@ -102,14 +94,5 @@ class AuthenticationIT {
 
     private static void assertForbidden(MvcTestResult result) {
         assertProblem(result, 403, "FORBIDDEN");
-    }
-
-    private static void assertProblem(MvcTestResult result, int status, String code) {
-        assertThat(result)
-                .hasStatus(status)
-                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.code")
-                .isEqualTo(code);
     }
 }

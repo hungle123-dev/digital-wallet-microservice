@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.digitalwallet.wallet.WalletFixture;
 import com.digitalwallet.wallet.WalletIntegrationTest;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,11 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** T-08: the database protects the ledger on its own, without any help from Java code. */
@@ -24,17 +23,13 @@ class LedgerSchemaIT {
 
     @Autowired private JdbcClient jdbc;
     @Autowired private TransactionTemplate transaction;
+    @Autowired private WalletFixture wallets;
 
-    private JdbcClient ownerJdbc;
     private UUID clearing;
     private UUID available;
 
     @BeforeEach
-    void createWallet(
-            @Value("${spring.datasource.url}") String url,
-            @Value("${spring.flyway.user}") String owner,
-            @Value("${spring.flyway.password}") String password) {
-        ownerJdbc = JdbcClient.create(new DriverManagerDataSource(url, owner, password));
+    void createWallet() {
         clearing =
                 jdbc.sql(
                                 """
@@ -105,7 +100,7 @@ class LedgerSchemaIT {
 
         assertThatThrownBy(() -> jdbc.sql(sql).update())
                 .hasMessageContaining("permission denied for table");
-        assertThatThrownBy(() -> ownerJdbc.sql(sql).update())
+        assertThatThrownBy(() -> wallets.ownerJdbc().sql(sql).update())
                 .hasMessageContaining("the ledger is append-only");
     }
 
