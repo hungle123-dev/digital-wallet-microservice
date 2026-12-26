@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: wallet-service
+  # Lets `spring-boot:run` pick up the same .env that Compose uses. Real environment variables win.
+  config:
+    import: "optional:file:.env[.properties],optional:file:../../.env[.properties]"
+  datasource:
+    url: ${WALLET_DB_URL}
+    username: ${WALLET_DB_USER}
+    password: ${WALLET_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      # The default of 30 s would keep callers hanging while the database is down.
+      connection-timeout: 3000
+      connection-init-sql: >-
+        SET lock_timeout = '3s';
+        SET statement_timeout = '5s';
+        SET idle_in_transaction_session_timeout = '10s'
+  # Migrations run as the schema owner; the runtime account must not be able to change the schema.
+  flyway:
+    user: ${WALLET_DB_OWNER}
+    password: ${WALLET_DB_OWNER_PASSWORD}
+  jackson:
+    # Jackson's defaults silently turn 1000.9 and "1000" into 1000.
+    deserialization:
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8082
+
+management:
+  server:
+    port: 9082
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

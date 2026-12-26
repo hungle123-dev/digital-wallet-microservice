@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Sample idempotency keys in the API documentation are not secrets"
+condition = "AND"
+paths = ['''^(/repo/)?docs/03-api/.*\.md$''']
+regexTarget = "line"
+regexes = ['''Idempotency-Key: ''']

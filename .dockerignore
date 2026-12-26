@@ -1,0 +1,8 @@
+**
+!.mvn/**
+!mvnw
+!pom.xml
+!platform/**
+!services/**
+**/target
+**/.env

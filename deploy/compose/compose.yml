@@ -1,0 +1,52 @@
+name: digital-wallet
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env}
+      WALLET_DB_USER: ${WALLET_DB_USER:?}
+      WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?}
+      WALLET_DB_OWNER: ${WALLET_DB_OWNER:?}
+      WALLET_DB_OWNER_PASSWORD: ${WALLET_DB_OWNER_PASSWORD:?}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-15432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data in a version-specific folder below this path.
+      - postgres-data:/var/lib/postgresql
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP, because the temporary server used during initialisation only listens on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "wallet_db"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  wallet-service:
+    profiles: [app]
+    build:
+      context: ../..
+      dockerfile: services/wallet-service/Dockerfile
+    image: digital-wallet/wallet-service:${IMAGE_TAG:-local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      WALLET_DB_URL: jdbc:postgresql://postgres:5432/wallet_db
+      WALLET_DB_USER: ${WALLET_DB_USER:?}
+      WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?}
+      WALLET_DB_OWNER: ${WALLET_DB_OWNER:?}
+      WALLET_DB_OWNER_PASSWORD: ${WALLET_DB_OWNER_PASSWORD:?}
+    ports:
+      - "127.0.0.1:8082:8082"
+      - "127.0.0.1:9082:9082"
+    # Must stay longer than spring.lifecycle.timeout-per-shutdown-phase.
+    stop_grace_period: 30s
+    mem_limit: 512m
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  postgres-data:
