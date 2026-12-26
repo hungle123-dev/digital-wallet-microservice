@@ -341,7 +341,7 @@ public Map<UUID, Wallet> lockAll(Collection<UUID> walletIds) {
 
 ### 9. Migration: `db/migration/V1__create_wallet_ledger.sql`
 
-Nội dung theo [DDL tham chiếu](../02-architecture/data-model.md#ddl-tham-chiếu), thêm trigger và phân quyền. Đã merge thì không sửa, chỉ thêm `V2__...`.
+Bảng, ràng buộc, trigger và phân quyền theo [thiết kế schema](../02-architecture/data-model.md#schema). Đã merge thì không sửa, chỉ thêm `V2__...`.
 
 ### 10. Cấu hình: `application.yml`
 

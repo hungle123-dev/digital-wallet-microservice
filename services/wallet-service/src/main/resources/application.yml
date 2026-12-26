@@ -20,6 +20,8 @@ spring:
   flyway:
     user: ${WALLET_DB_OWNER}
     password: ${WALLET_DB_OWNER_PASSWORD}
+    placeholders:
+      runtime_user: ${WALLET_DB_USER}
   jackson:
     # Jackson's defaults silently turn 1000.9 and "1000" into 1000.
     deserialization:

@@ -127,113 +127,21 @@ erDiagram
 
 Sơ đồ chỉ giữ các cột chính. Ba bảng kỹ thuật không có khóa ngoại là `idempotency_keys`, `outbox_events` và `inbox_events`.
 
-### DDL tham chiếu
+### Schema
 
-Yêu cầu PostgreSQL 15 trở lên vì có `UNIQUE NULLS NOT DISTINCT`; dự án dùng bản 18. Đây là thiết kế cho migration đầu tiên. Khi có code, file Flyway là nguồn chuẩn.
+Nguồn chuẩn là file Flyway: [V1__create_wallet_ledger.sql](../../services/wallet-service/src/main/resources/db/migration/V1__create_wallet_ledger.sql). Yêu cầu PostgreSQL 15 trở lên vì có `UNIQUE NULLS NOT DISTINCT`; dự án dùng bản 18.
 
-```sql
-CREATE TABLE wallets (
-    id                UUID PRIMARY KEY,
-    user_id           UUID        NOT NULL,
-    currency          CHAR(3)     NOT NULL,
-    status            VARCHAR(16) NOT NULL CHECK (status IN ('ACTIVE', 'FROZEN')),
-    available_balance BIGINT      NOT NULL DEFAULT 0 CHECK (available_balance >= 0),
-    held_balance      BIGINT      NOT NULL DEFAULT 0 CHECK (held_balance >= 0),
-    created_at        TIMESTAMPTZ NOT NULL,
-    updated_at        TIMESTAMPTZ NOT NULL,
-    UNIQUE (user_id, currency)
-);
+Database tự bảo vệ sổ cái, không dựa vào code Java:
 
-CREATE TABLE ledger_accounts (
-    id        UUID PRIMARY KEY,
-    wallet_id UUID REFERENCES wallets (id),
-    type      VARCHAR(32) NOT NULL
-        CHECK (type IN ('USER_AVAILABLE', 'USER_HELD', 'GATEWAY_CLEARING')),
-    currency  CHAR(3)     NOT NULL,
-    CHECK ((type = 'GATEWAY_CLEARING') = (wallet_id IS NULL)),
-    UNIQUE NULLS NOT DISTINCT (wallet_id, type, currency)
-);
+| Cơ chế | Chặn |
+|---|---|
+| Deferred constraint trigger, kiểm tra lúc commit | Giao dịch lệch, thiếu bút toán hoặc trộn tiền tệ (INV-1) |
+| Trigger chặn `UPDATE`, `DELETE`, `TRUNCATE`, kể cả với chủ schema | Sửa lịch sử (INV-4) |
+| `CHECK (... >= 0)` | Số dư âm (INV-3) |
+| Khóa ngoại `(wallet_id, currency)` | Tài khoản sổ cái khác tiền tệ với ví |
+| Quyền theo từng cột | Tài khoản lúc chạy đổi chủ ví, số tiền lệnh chuyển, hoặc xóa dữ liệu |
 
-CREATE TABLE ledger_transactions (
-    id           UUID PRIMARY KEY,
-    type         VARCHAR(32) NOT NULL,
-    reference_id UUID        NOT NULL,
-    created_at   TIMESTAMPTZ NOT NULL,
-    UNIQUE (type, reference_id)
-);
-
-CREATE TABLE ledger_entries (
-    id             BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    transaction_id UUID       NOT NULL REFERENCES ledger_transactions (id),
-    account_id     UUID       NOT NULL REFERENCES ledger_accounts (id),
-    direction      VARCHAR(6) NOT NULL CHECK (direction IN ('DEBIT', 'CREDIT')),
-    amount         BIGINT     NOT NULL CHECK (amount > 0),
-    balance_after  BIGINT     -- NULL với tài khoản hệ thống
-);
-CREATE INDEX ix_entries_transaction ON ledger_entries (transaction_id);
-CREATE INDEX ix_entries_account ON ledger_entries (account_id, id DESC);
-
-CREATE TABLE transfers (
-    id             UUID PRIMARY KEY,
-    from_wallet_id UUID        NOT NULL REFERENCES wallets (id),
-    to_wallet_id   UUID        NOT NULL REFERENCES wallets (id),
-    amount         BIGINT      NOT NULL CHECK (amount > 0),
-    currency       CHAR(3)     NOT NULL,
-    note           VARCHAR(140),
-    status         VARCHAR(16) NOT NULL CHECK (status IN ('COMPLETED', 'REVERSED')),
-    step_up_jti    UUID UNIQUE, -- NULL chỉ trong giai đoạn 1
-    business_date  DATE        NOT NULL,
-    created_at     TIMESTAMPTZ NOT NULL,
-    CHECK (from_wallet_id <> to_wallet_id)
-);
-CREATE INDEX ix_transfers_daily ON transfers (from_wallet_id, business_date);
-
-CREATE TABLE holds (
-    id            UUID PRIMARY KEY,
-    wallet_id     UUID        NOT NULL REFERENCES wallets (id),
-    payment_id    UUID        NOT NULL UNIQUE,
-    amount        BIGINT      NOT NULL CHECK (amount > 0),
-    currency      CHAR(3)     NOT NULL,
-    status        VARCHAR(16) NOT NULL
-        CHECK (status IN ('ACTIVE', 'CAPTURED', 'RELEASED', 'REJECTED')),
-    rejection_code VARCHAR(32),
-    business_date DATE        NOT NULL,
-    created_at    TIMESTAMPTZ NOT NULL,
-    updated_at    TIMESTAMPTZ NOT NULL,
-    CHECK ((status = 'REJECTED') = (rejection_code IS NOT NULL))
-);
-CREATE INDEX ix_holds_daily ON holds (wallet_id, business_date);
-
-CREATE TABLE idempotency_keys (
-    user_id       UUID        NOT NULL,
-    operation     VARCHAR(32) NOT NULL,
-    idem_key      VARCHAR(64) NOT NULL,
-    request_hash  CHAR(64)    NOT NULL,
-    resource_id   UUID        NOT NULL,
-    response_body JSONB       NOT NULL,
-    created_at    TIMESTAMPTZ NOT NULL,
-    PRIMARY KEY (user_id, operation, idem_key)
-);
-
-CREATE TABLE outbox_events (
-    id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    event_id     UUID         NOT NULL UNIQUE,
-    topic        VARCHAR(100) NOT NULL,
-    message_key  VARCHAR(64)  NOT NULL,
-    headers      JSONB        NOT NULL DEFAULT '{}', -- traceparent
-    payload      JSONB        NOT NULL,
-    created_at   TIMESTAMPTZ  NOT NULL,
-    published_at TIMESTAMPTZ
-);
-CREATE INDEX ix_outbox_pending ON outbox_events (id) WHERE published_at IS NULL;
-
-CREATE TABLE inbox_events (
-    consumer     VARCHAR(64) NOT NULL,
-    event_id     UUID        NOT NULL,
-    processed_at TIMESTAMPTZ NOT NULL,
-    PRIMARY KEY (consumer, event_id)
-);
-```
+Quyền chỉ được cấp cho thứ đang dùng. Tính năng mới cần thêm quyền thì cấp trong migration của nó.
 
 Bảng `transfer_reversals` và `wallet_status_history` được thêm ở giai đoạn 2. `transfer_reversals.transfer_id` có unique constraint để mỗi lệnh chỉ đảo được một lần.
 

@@ -8,19 +8,19 @@ Làm theo thứ tự. Mỗi mục là một PR và phải đạt [Definition of 
 - [x] Compose có PostgreSQL 18; service khởi động và health check đạt
 - [x] Actuator ở cổng riêng, chỉ có `health` và `prometheus`
 - [x] Spotless, ArchUnit, Testcontainers chạy trong `mvnw verify`
-- [ ] CI chạy trên mỗi PR, theo [quy tắc pipeline](../05-engineering/development.md#ci)
+- [x] CI chạy trên mỗi PR, theo [quy tắc pipeline](../05-engineering/development.md#ci)
 - [x] Dừng container giữa lúc có request: request đang chạy vẫn hoàn tất
 - [x] Kiểm chứng tương thích các thư viện nêu ở [ADR-0008](../04-adr/0008-technology-baseline.md)
 - [x] Các lệnh trong [development.md](../05-engineering/development.md) đã chạy thử và cập nhật
 
-Kết quả: Resilience4j 2.4.0 và springdoc 3.3.1 chạy được với Spring Boot 4.2.1; Bucket4j kiểm tra khi dựng gateway. Workflow CI đã viết, các công cụ quét đã chạy thử trên máy local, nhưng **chưa chạy trên GitHub** vì chưa có repo từ xa.
+Kết quả: Resilience4j 2.4.0 và springdoc 3.3.1 chạy được với Spring Boot 4.2.1; Bucket4j kiểm tra khi dựng gateway. Workflow CI đã chạy đạt trên GitHub.
 
 ## WAL-02: Schema sổ cái
 
-- [ ] Migration theo [DDL tham chiếu](../02-architecture/data-model.md#ddl-tham-chiếu), gồm tài khoản `GATEWAY_CLEARING` cho VND
-- [ ] Trigger chặn sửa/xóa và deferred trigger kiểm tra cân bằng, gồm trường hợp trộn tiền tệ
-- [ ] Tài khoản DB lúc chạy không có quyền `UPDATE`, `DELETE` trên hai bảng sổ cái
-- [ ] T-08 đạt
+- [x] Migration theo [thiết kế schema](../02-architecture/data-model.md#schema), gồm tài khoản `GATEWAY_CLEARING` cho VND
+- [x] Trigger chặn sửa/xóa và deferred trigger kiểm tra cân bằng, gồm trường hợp trộn tiền tệ
+- [x] Tài khoản DB lúc chạy không có quyền `UPDATE`, `DELETE` trên hai bảng sổ cái
+- [x] T-08 đạt
 
 ## WAL-03: Domain
 
