@@ -20,6 +20,17 @@ spring:
   flyway:
     user: ${WALLET_DB_OWNER}
     password: ${WALLET_DB_OWNER_PASSWORD}
+    placeholders:
+      runtime_user: ${WALLET_DB_USER}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${IDENTITY_ISSUER_URI}
+          jwk-set-uri: ${IDENTITY_JWKS_URI}
+          # Fixed on our side: a token must never choose how it is verified.
+          jws-algorithms: RS256
+          audiences: digital-wallet
   jackson:
     # Jackson's defaults silently turn 1000.9 and "1000" into 1000.
     deserialization:
@@ -48,3 +59,17 @@ management:
       group:
         readiness:
           include: readinessState,db
+  metrics:
+    distribution:
+      # Buckets exactly at the thresholds we alert on; anything else would be interpolated.
+      slo:
+        wallet.transfers: 100ms,200ms,500ms
+
+wallet:
+  invariant-check:
+    initial-delay: 1m
+    interval: 1h
+  transfer-limits:
+    min-per-transfer: 1000
+    max-per-transfer: 20000000
+    max-per-day: 50000000

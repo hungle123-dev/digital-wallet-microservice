@@ -11,6 +11,8 @@
 
 - Gateway **và** từng service đều kiểm tra chữ ký, `iss`, `aud`, `exp`. Service không tin header danh tính do gateway chuyển vào.
 - Thuật toán chấp nhận được cố định là RS256 ở phía server. Không chọn thuật toán hay tải khóa theo header của token (`alg`, `jku`, `jwk`).
+- Mọi token có `aud` là `digital-wallet`.
+- Đường dẫn không được khai báo quyền thì bị từ chối, nên quên khai báo sẽ không làm lộ API.
 - Mỗi JWT có claim `token_use` là `access`, `step_up` hoặc `service`, và nơi nhận phải kiểm tra. Ba loại dùng chung bộ khóa, nên thiếu bước này thì step-up token có thể bị dùng như access token.
 - Dùng lại refresh token đã xoay thì thu hồi cả chuỗi phiên. Client vì vậy phải gộp các lần làm mới đồng thời thành một, nếu không hai tab cùng làm mới sẽ tự đăng xuất người dùng.
 - Access token chứa `sub`, `roles`, `kyc_level`; không chứa số điện thoại hay email.

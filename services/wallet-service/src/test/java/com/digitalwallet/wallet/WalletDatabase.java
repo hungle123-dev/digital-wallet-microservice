@@ -12,7 +12,7 @@ import org.testcontainers.utility.MountableFile;
  * and privileges as a real deployment.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class WalletDatabase {
+public class WalletDatabase {
 
     private static final String INIT_SCRIPT = "01-create-databases.sh";
 

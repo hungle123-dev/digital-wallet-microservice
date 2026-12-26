@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -38,14 +39,19 @@ class GracefulShutdownIT {
     private static ConfigurableApplicationContext start() {
         return new SpringApplicationBuilder(
                         WalletServiceApplication.class, WalletDatabase.class, SlowController.class)
+                .initializers(new TestIdentity())
                 .run("--server.port=0", "--management.server.port=0");
     }
 
     private static CompletableFuture<HttpResponse<String>> callSlowEndpoint(String port) {
-        URI uri = URI.create("http://localhost:" + port + "/slow");
+        URI uri = URI.create("http://localhost:" + port + "/v1/slow");
+        String token = TestIdentity.userToken(UUID.randomUUID());
         return HttpClient.newHttpClient()
                 .sendAsync(
-                        HttpRequest.newBuilder(uri).build(), HttpResponse.BodyHandlers.ofString());
+                        HttpRequest.newBuilder(uri)
+                                .header("Authorization", "Bearer " + token)
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
     }
 
     private static boolean await(CountDownLatch latch) throws InterruptedException {
@@ -69,7 +75,7 @@ class GracefulShutdownIT {
         }
 
         /** Queries only after shutdown began: the connection pool must outlive the request. */
-        @GetMapping("/slow")
+        @GetMapping("/v1/slow")
         int slow() throws InterruptedException {
             started.countDown();
             if (!await(closing)) {

@@ -8,7 +8,6 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-/** Rules tolerate empty packages, because the first layers only arrive with WAL-03. */
 @AnalyzeClasses(
         packages = "com.digitalwallet.wallet",
         importOptions = ImportOption.DoNotIncludeTests.class)
@@ -22,7 +21,6 @@ class ArchitectureTest {
     static final ArchRule dependenciesPointInwards =
             layeredArchitecture()
                     .consideringOnlyDependenciesInLayers()
-                    .withOptionalLayers(true)
                     .layer("domain")
                     .definedBy(DOMAIN)
                     .layer("application")
@@ -42,8 +40,7 @@ class ArchitectureTest {
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(
-                            "org.springframework..", "jakarta..", "java.sql..", "tools.jackson..")
-                    .allowEmptyShould(true);
+                            "org.springframework..", "jakarta..", "java.sql..", "tools.jackson..");
 
     @ArchTest
     static final ArchRule applicationKnowsNeitherHttpNorSql =
@@ -57,6 +54,5 @@ class ArchitectureTest {
                             "org.springframework.web..",
                             "org.springframework.jdbc..",
                             "org.springframework.kafka..",
-                            "java.sql..")
-                    .allowEmptyShould(true);
+                            "java.sql..");
 }

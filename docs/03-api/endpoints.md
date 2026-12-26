@@ -60,6 +60,10 @@ Với `WITHDRAWAL`, `destination` có dạng `<bankCode>:<accountNumber>`. Token
 
 API nội bộ trả 422 `IDEMPOTENCY_KEY_REUSED` nếu cùng `paymentId` nhưng khác số tiền, tiền tệ hoặc người dùng. Chốt một khoản đã trả (và ngược lại) trả 409 `INVALID_STATE`.
 
+### Tạo ví
+
+`POST /internal/v1/wallets` với `{"userId": "...", "currency": "VND"}` luôn trả 200 kèm ví như [Xem ví](#xem-ví), dù ví vừa được tạo hay đã có sẵn.
+
 ### Xem ví
 
 ```json
@@ -119,6 +123,7 @@ Location: /v1/transfers/c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33
 {
   "id": "c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33",
   "status": "COMPLETED",
+  "fromUserId": "3f2a9c10-7b1d-4e8a-b6c5-9d8e7f6a5b40",
   "toUserId": "0b6f7c1e-3c55-4b1e-9f0e-5b1c7d1e2a11",
   "amount": 30000,
   "currency": "VND",
@@ -127,7 +132,7 @@ Location: /v1/transfers/c1a7e1de-55cb-4d0b-a1f4-0d9f4f0f1c33
 }
 ```
 
-Ví nguồn được xác định từ token nên không có trong request. Response không chứa số dư của người nhận.
+Ví nguồn được xác định từ token nên không có trong request. Response không chứa số dư của người nhận. `GET /v1/transfers/{id}` trả cùng dạng này cho cả hai bên.
 
 Lỗi có thể gặp: `VALIDATION_ERROR`, `STEP_UP_REQUIRED`, `KYC_REQUIRED`, `RESOURCE_NOT_FOUND`, `INSUFFICIENT_BALANCE`, `LIMIT_EXCEEDED`, `WALLET_NOT_ACTIVE`, `SELF_TRANSFER_NOT_ALLOWED`, `IDEMPOTENCY_KEY_REUSED`, `SERVICE_UNAVAILABLE`.
 
@@ -143,6 +148,8 @@ POST /internal/v1/topups
   "currency": "VND"
 }
 ```
+
+Trả 204 cho cả lần đầu lẫn các lần gọi lặp, vì kết quả như nhau.
 
 Trong giai đoạn 1, API này được test gọi trực tiếp để có tiền trong ví, vì `payment-service` chưa tồn tại.
 

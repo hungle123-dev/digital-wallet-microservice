@@ -6,7 +6,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +34,7 @@ class CommonExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception exception) {
         log.error("Unhandled exception", exception);
-        return CommonErrorCode.INTERNAL_ERROR.toProblem(HttpStatus.INTERNAL_SERVER_ERROR);
+        return CommonErrorCode.INTERNAL_ERROR.toProblem();
     }
 
     /** Every exception Spring MVC knows about ends up here, so the body has a single source. */

@@ -28,6 +28,7 @@
         <archunit.version>1.5.1</archunit.version>
         <spotless.version>3.12.0</spotless.version>
         <google-java-format.version>2.0.0</google-java-format.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <cyclonedx.version>2.9.3</cyclonedx.version>
         <project.build.outputTimestamp>2026-12-26T00:00:00Z</project.build.outputTimestamp>
     </properties>

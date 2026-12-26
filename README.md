@@ -2,7 +2,7 @@
 
 Hệ thống ví điện tử theo kiến trúc microservice, viết bằng Java và Spring Boot. Người dùng có thể nạp tiền, rút tiền, chuyển tiền cho nhau và xem lịch sử giao dịch.
 
-> **Trạng thái:** giai đoạn 1, đã có khung `wallet-service`, chưa có chức năng nghiệp vụ. Mọi con số hiệu năng trong tài liệu là mục tiêu, chưa phải kết quả đo.
+> **Trạng thái:** đã xong giai đoạn 1. `wallet-service` tạo ví, nạp nội bộ, chuyển tiền chống trùng lặp, xem số dư và lịch sử. Chưa có đăng nhập nên API chỉ gọi được bằng token do test ký. Mọi con số hiệu năng trong tài liệu là mục tiêu, chưa phải kết quả đo.
 >
 > **Phạm vi:** dự án học tập/portfolio, dùng cổng thanh toán giả lập, không xử lý tiền thật.
 

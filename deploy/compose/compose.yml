@@ -37,6 +37,8 @@ services:
       WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?}
       WALLET_DB_OWNER: ${WALLET_DB_OWNER:?}
       WALLET_DB_OWNER_PASSWORD: ${WALLET_DB_OWNER_PASSWORD:?}
+      IDENTITY_ISSUER_URI: ${IDENTITY_ISSUER_URI:?}
+      IDENTITY_JWKS_URI: http://identity-service:8081/.well-known/jwks.json
     ports:
       - "127.0.0.1:8082:8082"
       - "127.0.0.1:9082:9082"

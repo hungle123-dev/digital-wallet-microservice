@@ -4,9 +4,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 
-/** Errors raised by the web layer itself. Business error codes belong to each service. */
-enum CommonErrorCode {
+/** Errors every service can answer with. Business error codes belong to each service. */
+public enum CommonErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Invalid request", "Dữ liệu gửi lên không hợp lệ."),
+    UNAUTHENTICATED(
+            HttpStatus.UNAUTHORIZED,
+            "Authentication required",
+            "Token bị thiếu, không hợp lệ hoặc đã hết hạn."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "Forbidden", "Bạn không có quyền thực hiện thao tác này."),
     RESOURCE_NOT_FOUND(
             HttpStatus.NOT_FOUND, "Resource not found", "Không tìm thấy tài nguyên được yêu cầu."),
     METHOD_NOT_ALLOWED(
@@ -49,6 +54,10 @@ enum CommonErrorCode {
             }
         }
         return status.is4xxClientError() ? VALIDATION_ERROR : INTERNAL_ERROR;
+    }
+
+    public ProblemDetail toProblem() {
+        return toProblem(status);
     }
 
     ProblemDetail toProblem(HttpStatusCode actualStatus) {
