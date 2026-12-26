@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.digitalwallet.wallet.WalletDatabase;
+import com.digitalwallet.wallet.WalletIntegrationTest;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,8 +12,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -21,8 +19,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** T-08: the database protects the ledger on its own, without any help from Java code. */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Import(WalletDatabase.class)
+@WalletIntegrationTest
 class LedgerSchemaIT {
 
     @Autowired private JdbcClient jdbc;
@@ -147,10 +144,23 @@ class LedgerSchemaIT {
                     UUID transactionId = insertTransaction();
                     insertEntry(transactionId, clearing, "DEBIT", 100);
                     insertEntry(transactionId, available, "CREDIT", 100);
+                    creditStoredBalance(100);
                     return transactionId;
                 });
         assertThat(id).isNotNull();
         return id;
+    }
+
+    /** The database is shared, so committed entries must not leave the balance behind (INV-2). */
+    private void creditStoredBalance(long amount) {
+        jdbc.sql(
+                        """
+                        UPDATE wallets SET available_balance = available_balance + :amount
+                        WHERE id = (SELECT wallet_id FROM ledger_accounts WHERE id = :accountId)
+                        """)
+                .param("amount", amount)
+                .param("accountId", available)
+                .update();
     }
 
     private UUID insertWallet(String currency) {

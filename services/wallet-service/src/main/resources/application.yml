@@ -22,6 +22,15 @@ spring:
     password: ${WALLET_DB_OWNER_PASSWORD}
     placeholders:
       runtime_user: ${WALLET_DB_USER}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${IDENTITY_ISSUER_URI}
+          jwk-set-uri: ${IDENTITY_JWKS_URI}
+          # Fixed on our side: a token must never choose how it is verified.
+          jws-algorithms: RS256
+          audiences: digital-wallet
   jackson:
     # Jackson's defaults silently turn 1000.9 and "1000" into 1000.
     deserialization:

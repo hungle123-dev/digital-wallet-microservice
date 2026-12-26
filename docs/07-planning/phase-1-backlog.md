@@ -31,10 +31,10 @@ Kết quả: Resilience4j 2.4.0 và springdoc 3.3.1 chạy được với Spring
 
 ## WAL-04: Ghi sổ, tạo ví và nạp nội bộ
 
-- [ ] `LedgerPostingService` là nơi duy nhất thay đổi số dư
-- [ ] Tạo ví sinh đủ hai tài khoản sổ cái; gọi lặp hoặc đồng thời vẫn một ví
-- [ ] Nạp nội bộ idempotent theo `paymentId`; khác nội dung thì trả 422
-- [ ] API nội bộ kiểm tra scope
+- [x] `LedgerPostingService` là nơi duy nhất thay đổi số dư
+- [x] Tạo ví sinh đủ hai tài khoản sổ cái; gọi lặp hoặc đồng thời vẫn một ví
+- [x] Nạp nội bộ idempotent theo `paymentId`; khác nội dung thì trả 422
+- [x] API nội bộ kiểm tra scope
 
 ## WAL-05: Chuyển tiền
 

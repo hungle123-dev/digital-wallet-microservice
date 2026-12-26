@@ -60,6 +60,10 @@ Với `WITHDRAWAL`, `destination` có dạng `<bankCode>:<accountNumber>`. Token
 
 API nội bộ trả 422 `IDEMPOTENCY_KEY_REUSED` nếu cùng `paymentId` nhưng khác số tiền, tiền tệ hoặc người dùng. Chốt một khoản đã trả (và ngược lại) trả 409 `INVALID_STATE`.
 
+### Tạo ví
+
+`POST /internal/v1/wallets` với `{"userId": "...", "currency": "VND"}` luôn trả 200 kèm ví như [Xem ví](#xem-ví), dù ví vừa được tạo hay đã có sẵn.
+
 ### Xem ví
 
 ```json
@@ -143,6 +147,8 @@ POST /internal/v1/topups
   "currency": "VND"
 }
 ```
+
+Trả 204 cho cả lần đầu lẫn các lần gọi lặp, vì kết quả như nhau.
 
 Trong giai đoạn 1, API này được test gọi trực tiếp để có tiền trong ví, vì `payment-service` chưa tồn tại.
 

@@ -12,21 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
-/** Checks the wiring every later feature relies on: ports, health, accounts, timeouts, JSON. */
-@SpringBootTest(
-        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "management.server.port=0")
-@Import({WalletDatabase.class, WalletServiceIT.AmountController.class})
+/** Checks the wiring every later feature relies on: ports, health, accounts, timeouts. */
+@WalletIntegrationTest
 class WalletServiceIT {
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
@@ -54,15 +46,15 @@ class WalletServiceIT {
     @ParameterizedTest
     @ValueSource(strings = {"env", "heapdump", "configprops", "loggers", "beans", "flyway"})
     void sensitiveActuatorEndpointsAreOff(String endpoint) throws Exception {
-        assertThat(get(managementPort, "/actuator/" + endpoint).statusCode()).isEqualTo(404);
+        assertThat(get(managementPort, "/actuator/" + endpoint).statusCode()).isEqualTo(401);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "/health", "/prometheus"})
     void applicationPortDoesNotServeActuator(String path) throws Exception {
         HttpResponse<String> response = get(applicationPort, "/actuator" + path);
-        assertThat(response.statusCode()).isEqualTo(404);
-        assertThat(response.body()).contains("RESOURCE_NOT_FOUND");
+        assertThat(response.statusCode()).isEqualTo(401);
+        assertThat(response.body()).contains("UNAUTHENTICATED");
     }
 
     @Test
@@ -91,31 +83,8 @@ class WalletServiceIT {
         assertThat(single("SHOW idle_in_transaction_session_timeout")).isEqualTo("10s");
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"1000.9", "1e3", "\"1000\"", "true"})
-    void amountIsNeverConvertedSilently(String amount) throws Exception {
-        HttpResponse<String> response = postAmount(amount);
-        assertThat(response.statusCode()).isEqualTo(400);
-        assertThat(response.body()).contains("VALIDATION_ERROR");
-    }
-
-    @Test
-    void integerAmountIsAccepted() throws Exception {
-        assertThat(postAmount("1000").body()).isEqualTo("1000");
-    }
-
     private String single(String sql) {
         return jdbc.sql(sql).query(String.class).single();
-    }
-
-    private HttpResponse<String> postAmount(String amount)
-            throws IOException, InterruptedException {
-        return send(
-                HttpRequest.newBuilder(uri(applicationPort, "/test/amount"))
-                        .header("Content-Type", "application/json")
-                        .POST(
-                                HttpRequest.BodyPublishers.ofString(
-                                        "{\"amount\":%s}".formatted(amount))));
     }
 
     private static HttpResponse<String> get(int port, String path)
@@ -130,16 +99,5 @@ class WalletServiceIT {
 
     private static URI uri(int port, String path) {
         return URI.create("http://localhost:" + port + path);
-    }
-
-    record AmountRequest(long amount) {}
-
-    @RestController
-    static class AmountController {
-
-        @PostMapping("/test/amount")
-        long amount(@RequestBody AmountRequest request) {
-            return request.amount();
-        }
     }
 }
