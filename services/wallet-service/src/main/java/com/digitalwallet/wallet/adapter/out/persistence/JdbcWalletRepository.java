@@ -103,6 +103,7 @@ class JdbcWalletRepository implements WalletRepository {
                         """)
                 .param("ids", walletIds)
                 .query((row, rowNumber) -> toWallet(row))
+                .list()
                 .stream()
                 .collect(Collectors.toMap(Wallet::id, Function.identity()));
     }

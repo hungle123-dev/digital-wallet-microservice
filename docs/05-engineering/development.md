@@ -27,6 +27,8 @@ Copy-Item .env.example .env
 
 Service sẵn sàng khi `http://localhost:9082/actuator/health/readiness` trả `UP`.
 
+Kéo bản mới về mà thiếu biến môi trường thì so lại `.env` với `.env.example`.
+
 Script tạo database chỉ chạy khi volume còn trống. Đổi mật khẩu trong `.env` sau đó thì phải tắt với `down -v`, lệnh này xóa toàn bộ dữ liệu local.
 
 ## Cổng local

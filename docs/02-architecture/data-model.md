@@ -151,39 +151,7 @@ Khoản giữ `REJECTED` được lưu để mỗi `payment_id` chỉ có một 
 
 ### Truy vấn kiểm tra
 
-Cả ba truy vấn phải trả về 0 dòng.
-
-```sql
--- INV-1: giao dịch không cân bằng, thiếu bút toán hoặc trộn tiền tệ
-SELECT t.id
-FROM ledger_transactions t
-LEFT JOIN ledger_entries e ON e.transaction_id = t.id
-LEFT JOIN ledger_accounts a ON a.id = e.account_id
-GROUP BY t.id
-HAVING COUNT(e.id) < 2
-    OR COUNT(DISTINCT a.currency) <> 1
-    OR SUM(CASE e.direction WHEN 'DEBIT' THEN e.amount ELSE -e.amount END) <> 0;
-
--- INV-2: số dư ví lệch sổ cái
-SELECT w.id
-FROM wallets w
-LEFT JOIN ledger_accounts a ON a.wallet_id = w.id
-LEFT JOIN ledger_entries e ON e.account_id = a.id
-GROUP BY w.id
-HAVING w.available_balance <> COALESCE(SUM(
-           CASE e.direction WHEN 'CREDIT' THEN e.amount ELSE -e.amount END
-       ) FILTER (WHERE a.type = 'USER_AVAILABLE'), 0)
-    OR w.held_balance <> COALESCE(SUM(
-           CASE e.direction WHEN 'CREDIT' THEN e.amount ELSE -e.amount END
-       ) FILTER (WHERE a.type = 'USER_HELD'), 0);
-
--- INV-8: số dư đang giữ lệch danh sách khoản giữ
-SELECT w.id
-FROM wallets w
-LEFT JOIN holds h ON h.wallet_id = w.id AND h.status = 'ACTIVE'
-GROUP BY w.id
-HAVING w.held_balance <> COALESCE(SUM(h.amount), 0);
-```
+Ba truy vấn cho INV-1, INV-2 và INV-8 nằm ở [JdbcLedgerAudit.java](../../services/wallet-service/src/main/java/com/digitalwallet/wallet/adapter/out/persistence/JdbcLedgerAudit.java). Mỗi truy vấn trả về các dòng vi phạm, nên kết quả đúng là 0 dòng. Job chạy chúng mỗi giờ và mọi test về tiền cũng chạy lại.
 
 Quét toàn bộ sẽ chậm dần khi dữ liệu lớn. Từ giai đoạn 5, job mỗi giờ chuyển sang kiểm tra tăng dần: lưu mốc `(wallet_id, last_entry_id, số dư)` và chỉ cộng bút toán sau mốc. Cách này an toàn vì bút toán của một ví được ghi tuần tự dưới khóa ví. Bản quét toàn bộ vẫn chạy mỗi ngày, vào giờ thấp điểm.
 
