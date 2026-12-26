@@ -1,5 +1,6 @@
 package com.digitalwallet.wallet.adapter.in.web;
 
+import com.digitalwallet.wallet.application.port.in.TransferMoneyCommand;
 import com.digitalwallet.wallet.application.port.in.TransferMoneyUseCase;
 import com.digitalwallet.wallet.application.port.in.TransferOutcome;
 import com.digitalwallet.wallet.application.port.in.TransferView;
@@ -25,10 +26,15 @@ class TransferController {
 
     private final TransferMoneyUseCase transferMoney;
     private final WalletQueries queries;
+    private final TransferTelemetry telemetry;
 
-    TransferController(TransferMoneyUseCase transferMoney, WalletQueries queries) {
+    TransferController(
+            TransferMoneyUseCase transferMoney,
+            WalletQueries queries,
+            TransferTelemetry telemetry) {
         this.transferMoney = transferMoney;
         this.queries = queries;
+        this.telemetry = telemetry;
     }
 
     @GetMapping("/{id}")
@@ -42,8 +48,8 @@ class TransferController {
             @RequestHeader("Idempotency-Key") @Size(min = 16, max = 64) String idempotencyKey,
             @Valid @RequestBody TransferRequest request) {
         UUID fromUserId = UUID.fromString(jwt.getSubject());
-        TransferOutcome outcome =
-                transferMoney.transfer(request.toCommand(fromUserId, idempotencyKey));
+        TransferMoneyCommand command = request.toCommand(fromUserId, idempotencyKey);
+        TransferOutcome outcome = telemetry.observe(() -> transferMoney.transfer(command));
 
         TransferView transfer = outcome.transfer();
         ResponseEntity.BodyBuilder response =

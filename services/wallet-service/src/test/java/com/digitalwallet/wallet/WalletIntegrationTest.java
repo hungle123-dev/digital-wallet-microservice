@@ -19,7 +19,7 @@ import org.springframework.test.context.ContextConfiguration;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "management.server.port=0")
+        properties = {"management.server.port=0", "wallet.invariant-check.initial-delay=1h"})
 @AutoConfigureMockMvc
 @AutoConfigureTracing
 @Import({WalletDatabase.class, WalletFixture.class, ApiClient.class})

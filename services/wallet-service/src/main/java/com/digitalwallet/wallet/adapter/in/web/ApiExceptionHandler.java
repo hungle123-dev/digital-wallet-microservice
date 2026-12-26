@@ -4,6 +4,8 @@ import com.digitalwallet.common.web.ApiProblem;
 import com.digitalwallet.common.web.CommonErrorCode;
 import com.digitalwallet.wallet.domain.BusinessException;
 import com.digitalwallet.wallet.domain.ErrorCode;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
@@ -23,6 +25,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 class ApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    private final Counter lockTimeouts;
+
+    ApiExceptionHandler(MeterRegistry meters) {
+        this.lockTimeouts = meters.counter("wallet.lock.timeouts");
+    }
 
     @ExceptionHandler
     ProblemDetail handle(BusinessException exception) {
@@ -54,6 +62,7 @@ class ApiExceptionHandler {
     /** Expected on a busy wallet. A deadlock is not, and falls through to the method below. */
     @ExceptionHandler
     ProblemDetail handle(CannotAcquireLockException exception) {
+        lockTimeouts.increment();
         log.warn("Gave up waiting for a lock: {}", exception.getMessage());
         return CommonErrorCode.SERVICE_UNAVAILABLE.toProblem();
     }

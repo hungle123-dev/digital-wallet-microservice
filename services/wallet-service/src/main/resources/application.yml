@@ -59,8 +59,16 @@ management:
       group:
         readiness:
           include: readinessState,db
+  metrics:
+    distribution:
+      # Buckets exactly at the thresholds we alert on; anything else would be interpolated.
+      slo:
+        wallet.transfers: 100ms,200ms,500ms
 
 wallet:
+  invariant-check:
+    initial-delay: 1m
+    interval: 1h
   transfer-limits:
     min-per-transfer: 1000
     max-per-transfer: 20000000

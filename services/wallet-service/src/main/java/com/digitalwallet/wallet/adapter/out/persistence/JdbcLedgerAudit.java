@@ -59,6 +59,8 @@ class JdbcLedgerAudit implements LedgerAudit {
                     case WALLET_BALANCES -> WRONG_WALLET_BALANCES;
                     case HELD_BALANCES -> WRONG_HELD_BALANCES;
                 };
+        // A full scan outlives the limit meant for requests.
+        jdbc.sql("SET LOCAL statement_timeout = '5min'").update();
         return jdbc.sql("SELECT count(*) FROM (" + violations + ") AS violations")
                 .query(Long.class)
                 .single();

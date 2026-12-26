@@ -62,9 +62,9 @@ WAL-05 và WAL-06 phải cùng xong trước khi API chuyển tiền được co
 
 ## WAL-08: Kiểm tra bất biến và quan sát
 
-- [ ] Job mỗi giờ chạy ba truy vấn kiểm tra và xuất metric
-- [ ] Test cố ý tạo sai lệch, metric phản ánh đúng
-- [ ] Có metric chuyển tiền, log có `traceId`
+- [x] Job mỗi giờ chạy ba truy vấn kiểm tra và xuất metric
+- [x] Test cố ý tạo sai lệch, metric phản ánh đúng
+- [x] Có metric chuyển tiền, log có `traceId`
 
 ## Ngoài phạm vi giai đoạn này
 

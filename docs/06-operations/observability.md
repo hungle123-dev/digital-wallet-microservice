@@ -10,8 +10,7 @@
 
 | Metric | Loại | Nhãn |
 |---|---|---|
-| `wallet.transfers` | Counter | `outcome`, `code` |
-| `wallet.transfer.duration` | Timer | `outcome` |
+| `wallet.transfers` | Timer, gồm cả số lượng | `outcome` (`completed`, `replayed`, `rejected`, `failed`), `code` |
 | `wallet.lock.timeouts` | Counter | |
 | `wallet.invariant.violations` | Gauge | `invariant` |
 | `wallet.holds.oldest.age` | Gauge | |
@@ -28,6 +27,8 @@
 Không dùng `userId`, `walletId` hay `transferId` làm nhãn: số giá trị không giới hạn sẽ làm quá tải Prometheus. Các ID này nằm ở log và trace.
 
 Timer xuất histogram có mốc đúng tại các ngưỡng cần so: 100, 200 và 500 ms. Thiếu mốc thì p95 chỉ là số nội suy. p95 của nhiều instance được tính từ tổng các bucket, không lấy trung bình p95 của từng instance.
+
+`wallet.invariant.violations` là `NaN` khi chưa kiểm tra hoặc lần kiểm tra gần nhất bị lỗi, để "chưa biết" không bị hiểu nhầm là "không có vi phạm". Vì vậy cảnh báo cần thêm điều kiện: không có giá trị trong 2 giờ.
 
 ## Mục tiêu dịch vụ
 

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.digitalwallet.wallet.TestIdentity;
 import com.digitalwallet.wallet.WalletFixture;
 import com.digitalwallet.wallet.WalletIntegrationTest;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,7 @@ class TransferApiIT {
     @Autowired private ApiClient api;
     @Autowired private WalletFixture wallets;
     @Autowired private JdbcClient jdbc;
+    @Autowired private MeterRegistry meters;
 
     private final String key = UUID.randomUUID().toString();
     private UUID sender;
@@ -114,10 +116,31 @@ class TransferApiIT {
 
     @Test
     void answers503WhenTheWalletStaysLocked() throws Exception {
+        double timeoutsBefore = meters.counter("wallet.lock.timeouts").count();
         try (var _ = wallets.lock(sender)) {
             assertProblem(transfer(body("30000", "null")), 503, "SERVICE_UNAVAILABLE");
         }
+        assertThat(meters.counter("wallet.lock.timeouts").count()).isEqualTo(timeoutsBefore + 1);
         assertThat(transfer(body("30000", "null"))).hasStatus(201);
+    }
+
+    @Test
+    void countsTransfersByOutcome() {
+        long completedBefore = count("completed", "NONE");
+        long replayedBefore = count("replayed", "NONE");
+        long rejectedBefore = count("rejected", "IDEMPOTENCY_KEY_REUSED");
+
+        transfer(body("30000", "null"));
+        transfer(body("30000", "null"));
+        transfer(body("30001", "null"));
+
+        assertThat(count("completed", "NONE")).isEqualTo(completedBefore + 1);
+        assertThat(count("replayed", "NONE")).isEqualTo(replayedBefore + 1);
+        assertThat(count("rejected", "IDEMPOTENCY_KEY_REUSED")).isEqualTo(rejectedBefore + 1);
+    }
+
+    private long count(String outcome, String code) {
+        return meters.timer("wallet.transfers", "outcome", outcome, "code", code).count();
     }
 
     @Test
